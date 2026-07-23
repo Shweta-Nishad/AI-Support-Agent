@@ -1,0 +1,14 @@
+.sf/
+.sfdx/
+.localdevserver/
+deploy-options.json
+config/user-credentials.json
+.vscode/**
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json
+node_modules/
+.eslintcache
+package.xml
+*.log
+.DS_Store

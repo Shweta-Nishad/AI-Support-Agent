@@ -1,0 +1,203 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>61.0</apiVersion>
+
+    <!-- Step 1: call the Invocable Apex sentiment analyzer -->
+    <actionCalls>
+        <name>Analyze_Sentiment</name>
+        <label>Analyze Sentiment</label>
+        <locationX>176</locationX>
+        <locationY>120</locationY>
+        <actionName>CaseSentimentAnalyzer</actionName>
+        <actionType>apex</actionType>
+        <inputParameters>
+            <name>caseText</name>
+            <value>
+                <elementReference>$Record.Description</elementReference>
+            </value>
+        </inputParameters>
+        <connector>
+            <targetReference>Check_Escalation</targetReference>
+        </connector>
+        <nameSegment>CaseSentimentAnalyzer</nameSegment>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </actionCalls>
+
+    <!-- Step 4: notify the support manager on escalation -->
+    <actionCalls>
+        <name>Notify_Manager</name>
+        <label>Notify Manager</label>
+        <locationX>50</locationX>
+        <locationY>480</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>Escalated Case Needs Attention</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <stringValue>A case has been flagged by the AI sentiment engine as high priority / negative and routed to Tier 2 support. Please review it as soon as possible.</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <stringValue>shwetanishad004@gmail.com</stringValue>
+            </value>
+        </inputParameters>
+    </actionCalls>
+
+    <!-- Step 2: decide whether to escalate -->
+    <decisions>
+        <name>Check_Escalation</name>
+        <label>Needs Escalation?</label>
+        <locationX>176</locationX>
+        <locationY>240</locationY>
+        <defaultConnectorLabel>No Escalation Needed</defaultConnectorLabel>
+        <defaultConnector>
+            <targetReference>Update_Case_Standard</targetReference>
+        </defaultConnector>
+        <rules>
+            <name>Escalate_Case</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Analyze_Sentiment.needsEscalation</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <booleanValue>true</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Tier2_Queue</targetReference>
+            </connector>
+            <label>Escalate</label>
+        </rules>
+    </decisions>
+
+    <interviewLabel>Case Sentiment Routing {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Case Sentiment Routing</label>
+
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value><stringValue>LightningFlowBuilder</stringValue></value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+
+    <!-- Step 2b: look up the Tier 2 queue automatically by DeveloperName -->
+    <recordLookups>
+        <name>Get_Tier2_Queue</name>
+        <label>Get Tier 2 Queue</label>
+        <locationX>50</locationX>
+        <locationY>300</locationY>
+        <object>Group</object>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>DeveloperName</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Tier_2_Support</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Type</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Queue</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>true</getFirstRecordOnly>
+        <queriedFields>Id</queriedFields>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+        <connector>
+            <targetReference>Update_Case_Escalated</targetReference>
+        </connector>
+    </recordLookups>
+
+    <!-- Step 3a: escalation path - update fields + reassign to Tier 2 queue -->
+    <recordUpdates>
+        <name>Update_Case_Escalated</name>
+        <label>Update Case (Escalated)</label>
+        <locationX>50</locationX>
+        <locationY>360</locationY>
+        <inputAssignments>
+            <field>Sentiment_Score__c</field>
+            <value>
+                <elementReference>Analyze_Sentiment.sentimentScore</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>AI_Priority__c</field>
+            <value>
+                <elementReference>Analyze_Sentiment.aiPriority</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Needs_Escalation__c</field>
+            <value>
+                <elementReference>Analyze_Sentiment.needsEscalation</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>Get_Tier2_Queue.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+        <connector>
+            <targetReference>Notify_Manager</targetReference>
+        </connector>
+    </recordUpdates>
+
+    <!-- Step 3b: non-escalation path - just record the AI fields -->
+    <recordUpdates>
+        <name>Update_Case_Standard</name>
+        <label>Update Case (Standard)</label>
+        <locationX>300</locationX>
+        <locationY>360</locationY>
+        <inputAssignments>
+            <field>Sentiment_Score__c</field>
+            <value>
+                <elementReference>Analyze_Sentiment.sentimentScore</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>AI_Priority__c</field>
+            <value>
+                <elementReference>Analyze_Sentiment.aiPriority</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Needs_Escalation__c</field>
+            <value>
+                <elementReference>Analyze_Sentiment.needsEscalation</elementReference>
+            </value>
+        </inputAssignments>
+        <inputReference>$Record</inputReference>
+    </recordUpdates>
+
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Analyze_Sentiment</targetReference>
+        </connector>
+        <object>Case</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <triggerType>RecordAfterSave</triggerType>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>Description</field>
+            <operator>IsChanged</operator>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </filters>
+    </start>
+
+    <status>Draft</status>
+</Flow>

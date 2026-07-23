@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Needs_Escalation__c</fullName>
+    <externalId>false</externalId>
+    <label>Needs Escalation</label>
+    <required>false</required>
+    <type>Checkbox</type>
+    <defaultValue>false</defaultValue>
+    <description>Set by the AI sentiment analysis when a case should be immediately routed to Tier 2 support.</description>
+</CustomField>

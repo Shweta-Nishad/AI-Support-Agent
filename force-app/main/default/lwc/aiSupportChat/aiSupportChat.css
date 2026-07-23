@@ -1,0 +1,26 @@
+.chat-window {
+    height: 350px;
+    overflow-y: auto;
+}
+
+.user-message {
+    text-align: right;
+    color: #0176d3;
+}
+
+.bot-message {
+    text-align: left;
+    color: #444444;
+}
+
+.error-message {
+    color: #ba0517;
+}
+
+.message-text {
+    display: inline-block;
+    max-width: 80%;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.75rem;
+    background: #f3f3f3;
+}

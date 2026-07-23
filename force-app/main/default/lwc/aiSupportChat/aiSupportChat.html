@@ -1,0 +1,41 @@
+<template>
+    <lightning-card title="AI Support Assistant" icon-name="standard:bot">
+        <template if:true={activeCaseNumber}>
+            <span slot="actions">
+                <lightning-badge label={activeCaseLabel}></lightning-badge>
+            </span>
+        </template>
+
+        <div class="chat-window slds-p-horizontal_medium" role="log" aria-live="polite">
+            <template for:each={messages} for:item="msg">
+                <div key={msg.id} class={msg.cssClass}>
+                    <p class="message-text">{msg.text}</p>
+                </div>
+            </template>
+            <template if:true={isLoading}>
+                <div class="bot-message slds-p-vertical_x-small">
+                    <p class="message-text">Thinking...</p>
+                </div>
+            </template>
+        </div>
+
+        <div class="slds-p-around_small slds-border_top">
+            <lightning-input
+                type="text"
+                label="Message"
+                variant="label-hidden"
+                placeholder="Type your message..."
+                value={currentMessage}
+                onchange={handleInputChange}
+                onkeyup={handleKeyUp}>
+            </lightning-input>
+            <lightning-button
+                variant="brand"
+                label="Send"
+                class="slds-m-top_x-small"
+                onclick={handleSend}
+                disabled={isLoading}>
+            </lightning-button>
+        </div>
+    </lightning-card>
+</template>

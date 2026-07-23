@@ -1,0 +1,27 @@
+<template>
+    <lightning-card title="My Cases" icon-name="standard:case">
+        <lightning-button
+            slot="actions"
+            label="Refresh"
+            icon-name="utility:refresh"
+            onclick={handleRefresh}>
+        </lightning-button>
+
+        <template if:true={hasCases}>
+            <lightning-datatable
+                key-field="Id"
+                data={cases}
+                columns={columns}
+                hide-checkbox-column>
+            </lightning-datatable>
+        </template>
+
+        <template if:false={hasCases}>
+            <p class="slds-p-around_medium slds-text-color_weak">No cases found yet.</p>
+        </template>
+
+        <template if:true={error}>
+            <p class="slds-p-around_medium slds-text-color_error">Unable to load cases.</p>
+        </template>
+    </lightning-card>
+</template>

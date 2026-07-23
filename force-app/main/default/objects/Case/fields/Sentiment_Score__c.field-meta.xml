@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Sentiment_Score__c</fullName>
+    <externalId>false</externalId>
+    <label>Sentiment Score</label>
+    <precision>3</precision>
+    <scale>2</scale>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Number</type>
+    <description>AI-generated sentiment score for the case, ranging from -1.00 (very negative) to 1.00 (very positive).</description>
+</CustomField>
